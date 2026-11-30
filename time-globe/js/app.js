@@ -38,6 +38,7 @@
     metricLife: document.getElementById('metric-life'),
 
     focusCard: document.getElementById('focus-card'),
+    focusFlag: document.getElementById('focus-flag'),
     focusDot: document.getElementById('focus-dot'),
     focusName: document.getElementById('focus-name'),
     focusSub: document.getElementById('focus-sub'),
@@ -308,10 +309,18 @@
         el.focusCard.classList.add('is-hidden');
         return;
       }
-      el.focusDot.style.background = p.color;
-      el.focusDot.style.color = p.color;
+      // 歷史模式：顯示國旗（無單一國旗者顯示白色問號）
+      const flag = typeof window.getPolityFlag === 'function'
+        ? window.getPolityFlag(p.id)
+        : { hasFlag: false, label: '尚無單一制式國旗', svg: '' };
+      el.focusFlag.innerHTML = flag.svg;
+      el.focusFlag.title = flag.label;
+      el.focusFlag.classList.remove('is-hidden');
+      el.focusFlag.classList.toggle('is-unknown', !flag.hasFlag);
+      el.focusDot.classList.add('is-hidden');
+
       el.focusName.textContent = p.name;
-      el.focusSub.textContent = p.englishName;
+      el.focusSub.textContent = `${p.englishName}・${flag.label}`;
       el.focusMeta.innerHTML = `
         <span class="meta-badge">都城：${p.capital ? p.capital.name : '—'}</span>
         <span class="meta-badge">時期：${p.duration}</span>
@@ -327,6 +336,8 @@
         return;
       }
       const color = item.visual.atmosphereColor || '#38bdf8';
+      el.focusFlag.classList.add('is-hidden');
+      el.focusDot.classList.remove('is-hidden');
       el.focusDot.style.background = color;
       el.focusDot.style.color = color;
       el.focusName.textContent = hs.name;

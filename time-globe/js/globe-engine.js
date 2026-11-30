@@ -81,6 +81,46 @@
     ctx.closePath();
   }
 
+  // 在 equirectangular 畫布上繪製圓弧化邊界多邊形（將每個轉角轉為平滑二次貝茲圓弧，同時保留領土範圍）
+  function traceRoundedRingOnCanvas(ctx, ring, w, h, roundness) {
+    if (!ring || ring.length < 3) return;
+    const t = typeof roundness === 'number' ? roundness : 0.28;
+
+    // 先轉成畫布座標點列（避開跨換日線的跳躍）
+    const pts = [];
+    for (let i = 0; i < ring.length; i++) {
+      const lon = ring[i][0];
+      const lat = ring[i][1];
+      pts.push([((lon + 180) / 360) * w, ((90 - lat) / 180) * h, lon]);
+    }
+
+    // 若跨越換日線則回退直線分段處理
+    for (let i = 0; i < pts.length; i++) {
+      const next = pts[(i + 1) % pts.length];
+      if (Math.abs(pts[i][2] - next[2]) > 180) {
+        traceRingOnCanvas(ctx, ring, w, h);
+        return;
+      }
+    }
+
+    const n = pts.length;
+    const lerpPt = (a, b, ratio) => [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio];
+
+    // 起點為最後一點往第 0 點靠近 (1 - t) 處，逐點以頂點作為控制點繪製圓弧轉角
+    const startPt = lerpPt(pts[n - 1], pts[0], 1 - t);
+    ctx.moveTo(startPt[0], startPt[1]);
+
+    for (let i = 0; i < n; i++) {
+      const cur = pts[i];
+      const next = pts[(i + 1) % n];
+      const exitPt = lerpPt(cur, next, t);
+      const nextEnterPt = lerpPt(cur, next, 1 - t);
+      ctx.quadraticCurveTo(cur[0], cur[1], exitPt[0], exitPt[1]);
+      ctx.lineTo(nextEnterPt[0], nextEnterPt[1]);
+    }
+    ctx.closePath();
+  }
+
   function drawWorldLandPath(ctx, w, h) {
     const rings = window.WORLD_LAND_RINGS || [];
     ctx.beginPath();
@@ -557,14 +597,15 @@
         pCtx.save();
         pCtx.beginPath();
         for (const ring of p.polygons) {
-          traceRingOnCanvas(pCtx, ring, w, h);
+          traceRoundedRingOnCanvas(pCtx, ring, w, h, 0.34);
         }
         pCtx.fillStyle = hexToRgba(p.color, isSelected ? 0.78 : 0.56);
         pCtx.fill();
 
         pCtx.strokeStyle = isSelected ? '#ffffff' : hexToRgba(p.color, 0.95);
-        pCtx.lineWidth = isSelected ? 4.5 : 2.6;
+        pCtx.lineWidth = isSelected ? 4.8 : 2.8;
         pCtx.lineJoin = 'round';
+        pCtx.lineCap = 'round';
         pCtx.stroke();
         pCtx.restore();
       }
