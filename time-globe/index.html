@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>時光地球儀｜互動式 3D 歷史與地質教學平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 全畫面 3D 地球儀舞台 -->
+    <div id="globe-stage" class="globe-stage" aria-label="互動式 3D 地球儀畫布"></div>
+    <!-- 銳利繁中 3D 投影標籤層 -->
+    <div id="globe-labels" class="globe-labels" aria-live="polite"></div>
+
+    <!-- 頂部浮動導覽列 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-orb" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1>時光地球儀</h1>
+          <span>互動式 3D 歷史與地質教學</span>
+        </div>
+      </div>
+
+      <!-- 模式切換膠囊 -->
+      <nav class="mode-switch" role="tablist" aria-label="切換展示模式">
+        <button id="btn-mode-history" class="mode-btn is-active" role="tab" aria-selected="true" data-mode="history">
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <span>歷史改朝換代</span>
+        </button>
+        <button id="btn-mode-geology" class="mode-btn" role="tab" aria-selected="false" data-mode="geology">
+          <span class="mode-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 18v4"/><path d="m16.24 16.24 2.83 2.83"/><path d="M18 12h4"/><path d="m16.24 7.76 2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg>
+          </span>
+          <span>地質年代演變</span>
+        </button>
+      </nav>
+
+      <!-- 視圖控制工具 -->
+      <div class="toolbar">
+        <button id="btn-toggle-rotate" class="tool-btn is-active" title="切換地球自動旋轉">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>自轉</span>
+        </button>
+        <button id="btn-toggle-clouds" class="tool-btn is-active" title="切換雲層顯示">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>雲層</span>
+        </button>
+        <button id="btn-toggle-labels" class="tool-btn is-active" title="切換地球表面標籤">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>標籤</span>
+        </button>
+        <button id="btn-toggle-panel" class="tool-btn is-active" title="收合／展開右側教學字卡">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+          <span>字卡</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 地球上方主標題字卡（呼應影片浮動大字卡風格） -->
+    <section class="hero-caption" aria-live="polite">
+      <div class="hero-badges">
+        <span id="hero-era-badge" class="era-pill">上古時代</span>
+        <span id="hero-time-label" class="time-pill">前 550 年</span>
+      </div>
+      <h2 id="hero-title" class="hero-title">軸心時代與諸侯爭霸</h2>
+    </section>
+
+    <!-- 右側教學知識字卡面板（手機／直式平板自動轉為底部上滑抽屜） -->
+    <aside id="info-panel" class="info-panel" aria-label="繁體中文教學字卡">
+      <div class="sheet-bar">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-bar-row">
+          <span class="sheet-bar-title">繁體中文教學字卡</span>
+          <button id="btn-sheet-close" class="sheet-close-btn" type="button">收合 ▾</button>
+        </div>
+      </div>
+      <div class="panel-scroll">
+        <!-- 主題摘要卡 -->
+        <div class="card card-main">
+          <div class="card-header-row">
+            <span id="card-kicker" class="card-kicker">時代總覽</span>
+            <span id="card-step-counter" class="step-counter">1 / 10</span>
+          </div>
+          <h3 id="card-title" class="card-title">大河古文明曙光</h3>
+          <p id="card-subtitle" class="card-subtitle"></p>
+          <p id="card-summary" class="card-summary"></p>
+        </div>
+
+        <!-- 地質模式專用：地球環境儀表板（歷史模式自動隱藏） -->
+        <div id="geo-metrics-card" class="card card-metrics is-hidden">
+          <div class="section-label">地球環境監測數據</div>
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">平均地表溫度</span>
+              <strong id="metric-temp" class="metric-value">—</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">大氣氧氣含量</span>
+              <strong id="metric-oxygen" class="metric-value">—</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">一天自轉長度</span>
+              <strong id="metric-day" class="metric-value">—</strong>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">代表生命階段</span>
+              <strong id="metric-life" class="metric-value">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選中地標／朝代聚焦詳情卡 -->
+        <div id="focus-card" class="card card-focus is-hidden">
+          <div class="focus-head">
+            <div class="focus-title-wrap">
+              <span id="focus-dot" class="focus-dot"></span>
+              <div>
+                <h4 id="focus-name" class="focus-name"></h4>
+                <span id="focus-sub" class="focus-sub"></span>
+              </div>
+            </div>
+            <button id="btn-close-focus" class="icon-close" title="關閉詳細字卡" aria-label="關閉詳細字卡">×</button>
+          </div>
+          <div id="focus-meta" class="focus-meta"></div>
+          <p id="focus-desc" class="focus-desc"></p>
+        </div>
+
+        <!-- 互動探索列表（歷史：本時期政權／地質：重點地標） -->
+        <div class="card">
+          <div class="section-label" id="entity-list-label">本時期主要政權（點擊聚焦）</div>
+          <div id="entity-list" class="entity-chips"></div>
+        </div>
+
+        <!-- 教學重點條列卡 -->
+        <div class="card">
+          <div class="section-label">核心教學重點</div>
+          <ul id="highlights-list" class="highlights-list"></ul>
+        </div>
+
+        <!-- 課堂思考題卡 -->
+        <div class="card card-question">
+          <div class="section-label">課堂思考題</div>
+          <p id="teaching-question" class="question-text"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 手機／平板浮動字卡展開鈕 -->
+    <button id="btn-mobile-sheet" class="mobile-sheet-fab" type="button" aria-label="展開教學字卡">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>教學字卡</span>
+    </button>
+
+    <!-- 左下角鏡頭快捷控制與提示 -->
+    <div class="camera-controls">
+      <div class="zoom-group">
+        <button id="btn-zoom-in" class="cam-btn" title="放大地球" aria-label="放大地球">+</button>
+        <button id="btn-zoom-out" class="cam-btn" title="縮小地球" aria-label="縮小地球">−</button>
+        <button id="btn-reset-view" class="cam-btn" title="回到本時期推薦視角" aria-label="回到本時期推薦視角">↺</button>
+      </div>
+      <div class="hint-pill">拖曳旋轉・滾輪縮放・點擊地球標籤看字卡</div>
+    </div>
+
+    <!-- 底部時間軸控制列 -->
+    <footer class="timeline-dock" aria-label="時代與地質時間軸">
+      <!-- 時代／宙分區條 -->
+      <div id="era-segments" class="era-segments"></div>
+
+      <div class="timeline-main">
+        <div class="playback-controls">
+          <button id="btn-prev" class="nav-btn" title="上一個時期（←）" aria-label="上一個時期">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="btn-play" class="play-btn" title="自動播放演變（空白鍵）" aria-label="自動播放演變">
+            <svg id="icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="icon-pause" class="is-hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="play-btn-text">播放</span>
+          </button>
+          <button id="btn-next" class="nav-btn" title="下一個時期（→）" aria-label="下一個時期">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <input id="timeline-slider" class="timeline-slider" type="range" min="0" max="9" step="1" value="1" aria-label="拖曳切換年代" />
+          <div id="timeline-ticks" class="timeline-ticks"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 本機離線相容腳本（支援 file:// 與本機伺服器直接開啟） -->
+  <script src="vendor/three.min.js"></script>
+  <script src="data/world-land.js"></script>
+  <script src="data/history-data.js"></script>
+  <script src="data/geology-data.js"></script>
+  <script src="js/globe-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
